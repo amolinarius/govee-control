@@ -1,0 +1,1 @@
+export const prefix = (value: string, backgroundColor: string, textColor?: string) => ["%c"+value, `background-color:${backgroundColor};${typeof textColor != "undefined" ? "color: "+textColor+";" : ""};border-radius:5px;padding:2px 5px;`]
