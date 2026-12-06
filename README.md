@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 💡 Govee Control
 
-## Getting Started
+A Next.js webapp to control your Govee devices on LAN
 
-First, run the development server:
+## 📄 Structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+This app has a basic Next.js app layout.  
+All pages are in the `app/` folder and the device controlling logic is in `app/lib/`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ⬇️ Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To install this repository, just:
+- Install Node.js with `npm`
+- Clone this repository
+- Run `npm ci` to install all required dependencies
+- Start development server with `npm run dev`
+- OR start production server with `npm run build && npm start`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> [!NOTE]
+> Make sure you only run this locally and don't host it because Govee logic is ran server-side.  
+> Hosting this on another network will scan the host network instead of the client network.  
+> This can be useful in case you want to host the panel locally and access it from other devices
