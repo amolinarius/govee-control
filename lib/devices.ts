@@ -1,3 +1,5 @@
+import type { GoveeDevice } from ".";
+
 const DeviceLibrary: Record<string, Omit<GoveeDevice,"ip">> = {
 	H6061: {
 		name: "Glide Hexa Light Panels",

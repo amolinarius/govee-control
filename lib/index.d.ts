@@ -1,3 +1,5 @@
+import type { Socket } from "node:dgram";
+
 interface GoveeDevice {
     ip: string;
     name: string;
@@ -21,10 +23,10 @@ interface GoveeDevice {
 interface ScanResponse {
     msg: {
         cmd: 'scan';
-        data: DiscoveredDevice;
+        data: ScanResponseData;
     };
 }
-interface DiscoveredDevice {
+interface ScanResponseData {
     ip: string;
     /** Usually the IPv6 address of the device */
     device: string;
@@ -33,4 +35,9 @@ interface DiscoveredDevice {
     bleVersionSoft: string;
     wifiVersionHard: string;
     wifiVersionSoft: string;
+}
+
+interface ConnectedDevice {
+    device: GoveeDevice|string;
+    socket: Socket;
 }
