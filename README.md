@@ -3,7 +3,7 @@
 A Next.js webapp to control your Govee devices on LAN
 
 > [!WARNING]
-> It is not recommended to make the panel accessable publicly (e.g. through port forwarding) because of the current lack of authentication.  
+> It is not recommended to make the panel accessible publicly (e.g. through port forwarding) because of the current lack of authentication.  
 > Making this available from the internet would allow anyone to view and change the state of your Govee devices.
 
 ## 📄 Structure
