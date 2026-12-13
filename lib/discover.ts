@@ -22,7 +22,7 @@ function isScanResponse(value: unknown): value is ScanResponse {
         && typeof data.wifiVersionSoft === 'string';
 }
 
-export default function discover(newDeviceCallback: (device: ConnectedDevice) => void) {
+export default function discover(newDeviceCallback: (device: Omit<ConnectedDevice, "state">) => void) {
     const nets = networkInterfaces();
     const sockets: Socket[] = [];
 
@@ -43,7 +43,7 @@ export default function discover(newDeviceCallback: (device: ConnectedDevice) =>
 
                 const { ip, sku } = response.msg.data;
                 const deviceInfo = DeviceLibrary[sku];
-                newDeviceCallback({ device: sku in DeviceLibrary ? { ...deviceInfo, ip } : sku, socket });
+                newDeviceCallback({ device: sku in DeviceLibrary ? { ...deviceInfo, knownDevice: true, ip } : { sku, knownDevice: false, ip }, socket });
             });
 
             socket.bind(DISCOVER_PORT, net.address);

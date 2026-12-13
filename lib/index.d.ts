@@ -38,6 +38,14 @@ interface ScanResponseData {
 }
 
 interface ConnectedDevice {
-    device: GoveeDevice|string;
+    device: (GoveeDevice&{knownDevice: true}) | { sku: string, knownDevice: false, ip: string };
+    state: DeviceState;
     socket: Socket;
+}
+
+interface DeviceState {
+    onOff: boolean;
+    brightness: number;
+    color: { r: number; g: number; b: number };
+    colorTemInKelvin: number;
 }

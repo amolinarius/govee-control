@@ -15,9 +15,9 @@ app.prepare().then(() => {
 	const io = new Server(httpServer);
 	const controller = new GoveeController();
 	const sockets: Socket[] = [];
-	controller.startDiscovery(({ device, socket }) => { //? Automatically start scanning devices
+	controller.startDiscovery(({ device, socket, state }) => { //? Automatically start scanning devices
 		console.log("[Socket] Discovered new device");
-		sockets.forEach(s => s.emit("newdevice", device));
+		sockets.forEach(s => s.emit("newdevice", { device, state }));
 		socket.close(); //? We don't need it for now
 	});
 
@@ -27,7 +27,7 @@ app.prepare().then(() => {
 		
 		socket.on("discover", () => {
 			const socketId = sockets.push(socket) - 1;
-			controller.devices.forEach(({ device }) => socket.emit("newdevice", device)); //? Pulls every device found before connection from controller's cache
+			controller.devices.forEach(({ device, state }) => socket.emit("newdevice", { device, state })); //? Pulls every device found before connection from controller's cache
 			socket.on("disconnect", () => sockets.splice(socketId, 1));
 		});
 	});
