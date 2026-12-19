@@ -15,11 +15,13 @@ app.prepare().then(() => {
 	const io = new Server(httpServer);
 	const controller = new GoveeController();
 	const sockets: Socket[] = [];
-	controller.startDiscovery(({ device, socket, state }) => { //? Automatically start scanning devices
+	controller.startDiscovery(({ device, state }) => { //? Automatically start scanning devices
 		console.log("[Socket] Discovered new device");
 		sockets.forEach(s => s.emit("newdevice", { device, state }));
-		socket.close(); //? We don't need it for now
 	});
+	controller.onStateChange = ({device: { ip }}, newState) => {
+		sockets.forEach(s => s.emit("updatestate", {device: ip, newState}));
+	}
 
 	io.on("connection", socket => {
 		console.log("[Socket] Client connected");
@@ -30,6 +32,8 @@ app.prepare().then(() => {
 			controller.devices.forEach(({ device, state }) => socket.emit("newdevice", { device, state })); //? Pulls every device found before connection from controller's cache
 			socket.on("disconnect", () => sockets.splice(socketId, 1));
 		});
+		socket.on("setbrightness", ({ device, value }: { device: string, value: number }) => { controller.setBrightness(controller.getDeviceByIp(device), value) });
+		socket.on("setpower", ({ device, value }: { device: string, value: boolean }) => { controller.setPower(controller.getDeviceByIp(device), value) })
 	});
 
 	httpServer.once("error", (err) => {

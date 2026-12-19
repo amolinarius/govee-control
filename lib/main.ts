@@ -28,8 +28,15 @@ const isDeviceState = (obj: object): obj is DeviceStateResponse => {
 
 export default class GoveeController {
 	devices: ConnectedDevice[] = [];
+	onStateChange?: (device: ConnectedDevice, newState: DeviceState) => void;
 	private discovering: boolean = false;
 	
+	getDeviceByIp(ip: string): ConnectedDevice {
+		const device = this.devices.find(d => d.device.ip == ip);
+		if (typeof device == "undefined") throw new Error(`Device with ip "${ip}" not found`);
+		return device;
+	}
+
 	startDiscovery(onNewDevice?: (device: ConnectedDevice) => void) {
 		if (!this.discovering) this.discovering = true;
 		else throw new Error("Discovery is already running");
@@ -42,7 +49,6 @@ export default class GoveeController {
 			if (typeof onNewDevice != "undefined") onNewDevice(newDevice);
 		});
 	}
-
 	async getDeviceState(device: Omit<ConnectedDevice, "state">): Promise<DeviceState> {
 		return new Promise((resolve, reject) => {
 			const onMessage = (message: Buffer) => {
@@ -56,6 +62,27 @@ export default class GoveeController {
 			this.sendPacket(device, "devStatus", {}).catch(err => reject(err));
 		});
 	}
+	async updateDeviceState(device: ConnectedDevice): Promise<DeviceState> {
+		const newState = await this.getDeviceState(device);
+		if (device.state != newState) {
+			this.devices = this.devices.map(d => d.device.ip == device.device.ip ? {...d, state: newState} : d);
+			if (typeof this.onStateChange != "undefined") this.onStateChange(device, newState);
+		}
+		return newState;
+	}
+	async setBrightness(device: ConnectedDevice, value: number): Promise<void> {
+		await this.sendPacket(device, "brightness", { value });
+		return new Promise(resolve => {
+			setTimeout(() => {this.updateDeviceState(device).then(() => resolve())}, 100);
+		});
+	}
+	async setPower(device: ConnectedDevice, value: boolean): Promise<void> {
+		await this.sendPacket(device, "turn", { value: +value });
+		return new Promise(resolve => {
+			setTimeout(() => {this.updateDeviceState(device).then(() => resolve())}, 100);
+		});
+	}
+
 	private sendPacket({ device, socket }: Omit<ConnectedDevice, "state">, command: string, data: object): Promise<void> {
 		return new Promise((resolve, reject) => {
 			socket.send(Buffer.from(JSON.stringify({msg: { cmd: command, data }})), DEVICE_PORT, device.ip, error => (error ? reject(error) : resolve()));

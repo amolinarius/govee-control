@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
 	experimental: {
 		agentUpgrade: false
 	},
+	images: {
+		remotePatterns: [new URL("https://assets.signalrgb.com/devices/brands/govee/**")]
+	}
 };
 
 export default nextConfig;
